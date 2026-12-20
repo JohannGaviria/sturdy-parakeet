@@ -19,7 +19,11 @@ router = APIRouter()
         status.HTTP_422_UNPROCESSABLE_CONTENT: {
             "model": ErrorsResponseSchema,
             "description": "Request validation failed due to missing or invalid fields.",
-        }
+        },
+        status.HTTP_409_CONFLICT: {
+            "model": ErrorsResponseSchema,
+            "description": "User already exists.",
+        },
     },
 )
 async def register(request: RegisterRequestSchema) -> JSONResponse:

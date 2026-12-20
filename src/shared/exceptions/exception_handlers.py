@@ -30,6 +30,14 @@ def exception_handlers(app: FastAPI) -> None:
         Returns:
             JSONResponse: The JSON response with validation error details.
         """
+        _logger.error(
+            "Request validation error occurred while processing request.",
+            request_method=request.method,
+            request_path=request.url.path,
+            exception_type=type(exc).__name__,
+            exception_message=str(exc),
+        )
+
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             content=jsonable_encoder(
