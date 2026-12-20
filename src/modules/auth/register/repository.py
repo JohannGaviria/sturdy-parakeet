@@ -7,7 +7,6 @@ from src.modules.auth.register.errors import (
     UserAlreadyExistsException,
     UserRepositoryException,
 )
-from src.modules.auth.register.schemas import RegisterResponseSchema
 from src.shared.logging.structlog_logger import StructlogLogger
 
 _logger = StructlogLogger(__name__)
@@ -22,14 +21,14 @@ class UserRepository:
         """
         self._session = session
 
-    async def save(self, user: UserModel) -> RegisterResponseSchema:
+    async def save(self, user: UserModel) -> UserModel:
         """Save a user to the current transaction.
 
         Args:
             user (UserModel): User to save.
 
         Returns:
-            RegisterResponseSchema: The saved user's public data.
+            UserModel: The saved user.
 
         Raises:
             UserAlreadyExistsException: If a user with the same email already exists.
@@ -39,10 +38,16 @@ class UserRepository:
             self._session.add(user)
             await self._session.flush()
             await self._session.refresh(user)
-            return RegisterResponseSchema.model_validate(user)
+            return user
         except IntegrityError as exc:
-            _logger.warning("User already exists while saving a user.")
-            raise UserAlreadyExistsException() from exc
+            if self._is_email_uniqueness_violation(exc):
+                _logger.warning("User already exists while saving a user.")
+                raise UserAlreadyExistsException() from exc
+            _logger.error(
+                "Integrity error while saving a user.",
+                error=str(exc),
+            )
+            raise UserRepositoryException("Error while saving a user.") from exc
         except SQLAlchemyError as exc:
             _logger.error("Error while saving a user.", error=str(exc))
             raise UserRepositoryException("Error while saving a user.") from exc
@@ -69,3 +74,16 @@ class UserRepository:
             raise UserRepositoryException(
                 "Error while finding a user by email."
             ) from exc
+
+    @staticmethod
+    def _is_email_uniqueness_violation(exc: IntegrityError) -> bool:
+        constraint_name = getattr(getattr(exc, "orig", None), "constraint_name", None)
+        if constraint_name and "email" in constraint_name.lower():
+            return True
+
+        message = str(getattr(exc, "orig", exc)).lower()
+        email_markers = ("users.email", "email", "users_email_key")
+        unique_markers = ("unique", "duplicate")
+        return any(marker in message for marker in email_markers) and any(
+            marker in message for marker in unique_markers
+        )

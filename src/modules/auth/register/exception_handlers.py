@@ -30,7 +30,7 @@ def register_exception_handlers(app: FastAPI) -> None:
         Returns:
             JSONResponse: The JSON response with validation error details.
         """
-        _logger.error(
+        _logger.warning(
             "User already exists exception occurred while processing request.",
             request_method=request.method,
             request_path=request.url.path,

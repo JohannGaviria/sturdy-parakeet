@@ -3,6 +3,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from src.shared.exceptions.errors import UnsupportedMediaTypeException
 from src.shared.logging.structlog_logger import (
     StructlogLogger,
 )
@@ -12,6 +13,29 @@ _logger = StructlogLogger(__name__)
 
 
 def exception_handlers(app: FastAPI) -> None:
+
+    @app.exception_handler(UnsupportedMediaTypeException)
+    async def unsupported_media_type_exception_handler(
+        request: Request,
+        exc: UnsupportedMediaTypeException,
+    ) -> JSONResponse:
+        _logger.warning(
+            "Unsupported media type while processing request.",
+            request_method=request.method,
+            request_path=request.url.path,
+            exception_type=type(exc).__name__,
+        )
+
+        return JSONResponse(
+            status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+            content=jsonable_encoder(
+                ErrorsResponseSchema(
+                    message="Unsupported media type.",
+                    code="UNSUPPORTED_MEDIA_TYPE",
+                ),
+                exclude_none=True,
+            ),
+        )
 
     @app.exception_handler(RequestValidationError)
     async def request_validation_exception_handler(

@@ -2,9 +2,10 @@ from fastapi import APIRouter, Depends, status
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 
-from src.modules.auth.register.dependecies import (
+from src.modules.auth.register.dependencies import (
     get_password_hash_security,
     get_register_uow,
+    require_application_json,
 )
 from src.modules.auth.register.schemas import (
     RegisterRequestSchema,
@@ -25,14 +26,11 @@ router = APIRouter()
     path="/register",
     summary="Register a new user account.",
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_application_json)],
     responses={
         status.HTTP_201_CREATED: {
             "model": SuccessResponseSchema[RegisterResponseSchema],
             "description": "User account successfully registered.",
-        },
-        status.HTTP_422_UNPROCESSABLE_CONTENT: {
-            "model": ErrorsResponseSchema,
-            "description": "Request validation failed due to missing or invalid fields.",
         },
         status.HTTP_409_CONFLICT: {
             "model": ErrorsResponseSchema,

@@ -31,7 +31,7 @@ class TestUserRepository:
             assert created.id == new_user.id
             assert created.email == new_user.email
             assert created.full_name == new_user.full_name
-            assert not hasattr(created, "password_hash")
+            assert created.password_hash == new_user.password_hash
             assert found is not None
             assert found.id == new_user.id
             assert found.full_name == new_user.full_name

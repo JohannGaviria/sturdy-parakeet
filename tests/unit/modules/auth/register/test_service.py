@@ -103,18 +103,9 @@ class TestRegisterService:
             )
 
             assert logger.debug.call_args_list == [
-                call(
-                    "Executing: register user service.",
-                    email="user@example.com",
-                ),
-                call(
-                    "User registered successfully.",
-                    email="user@example.com",
-                ),
-                call(
-                    "Executed: register user service.",
-                    email="user@example.com",
-                ),
+                call("Executing: register user service."),
+                call("User registered successfully."),
+                call("Executed: register user service."),
             ]
 
     class TestDuplicateUser:
@@ -134,10 +125,7 @@ class TestRegisterService:
                     cast(PasswordHashSecurity, password_hash_security),
                 )
 
-            logger.info.assert_called_once_with(
-                "User already exists.",
-                email="user@example.com",
-            )
+            logger.info.assert_called_once_with("User already exists.")
             logger.warning.assert_called_once_with(
                 "Business rule violated while registering user.",
                 error="User already exists.",

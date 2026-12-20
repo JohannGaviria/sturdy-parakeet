@@ -1,9 +1,6 @@
 from src.modules.auth.model import UserModel
 from src.modules.auth.register.errors import UserAlreadyExistsException
-from src.modules.auth.register.schemas import (
-    RegisterRequestSchema,
-    RegisterResponseSchema,
-)
+from src.modules.auth.register.schemas import RegisterRequestSchema
 from src.modules.auth.register.security import PasswordHashSecurity
 from src.modules.auth.register.uow import RegisterUnitOfWork
 from src.shared.exceptions.errors import BaseDomainException
@@ -16,7 +13,7 @@ async def register_service(
     request: RegisterRequestSchema,
     uow: RegisterUnitOfWork,
     password_hash_security: PasswordHashSecurity,
-) -> RegisterResponseSchema:
+) -> UserModel:
     """Register a new user from the registration request.
 
     Args:
@@ -25,20 +22,20 @@ async def register_service(
         password_hash_security (PasswordHashSecurity): Password hasher.
 
     Returns:
-        RegisterResponseSchema: The created user's public data.
+        UserModel: The created user.
 
     Raises:
         UserAlreadyExistsException: If a user with the same email already exists.
         UserRepositoryException: If the repository cannot complete an operation.
     """
-    _logger.debug("Executing: register user service.", email=request.email)
+    _logger.debug("Executing: register user service.")
 
     try:
         async with uow:
             exists_user = await uow.users.find_by_email(request.email)
 
             if exists_user:
-                _logger.info("User already exists.", email=request.email)
+                _logger.info("User already exists.")
                 raise UserAlreadyExistsException()
 
             user = UserModel(
@@ -51,7 +48,7 @@ async def register_service(
             )
             saved_user = await uow.users.save(user)
 
-        _logger.debug("User registered successfully.", email=request.email)
+        _logger.debug("User registered successfully.")
         return saved_user
     except BaseDomainException as exc:
         _logger.warning(
@@ -60,4 +57,4 @@ async def register_service(
         )
         raise
     finally:
-        _logger.debug("Executed: register user service.", email=request.email)
+        _logger.debug("Executed: register user service.")
