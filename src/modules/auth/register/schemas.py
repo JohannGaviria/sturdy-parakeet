@@ -70,6 +70,7 @@ class RegisterResponseSchema(BaseModel):
     created_at: datetime = Field(description="Account creation timestamp.")
 
     model_config = ConfigDict(
+        from_attributes=True,
         json_schema_extra={
             "example": {
                 "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
@@ -78,5 +79,5 @@ class RegisterResponseSchema(BaseModel):
                 "email_verified": False,
                 "created_at": "2025-11-13T09:00:00Z",
             }
-        }
+        },
     )

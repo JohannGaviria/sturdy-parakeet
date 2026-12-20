@@ -9,6 +9,41 @@ pytestmark = pytest.mark.db
 
 
 class TestUserRepository:
+    class TestSave:
+        async def test_should_save_user(
+            self,
+            database,
+            clean_users,
+            new_user,
+        ):
+            async with database.session() as session:
+                repository = UserRepository(session)
+                created = await repository.save(new_user)
+                await session.commit()
+
+            async with database.session() as session:
+                found = await UserRepository(session).find_by_email(new_user.email)
+
+            assert created.id == new_user.id
+            assert created.email == new_user.email
+            assert created.full_name == new_user.full_name
+            assert not hasattr(created, "password_hash")
+            assert found is not None
+            assert found.id == new_user.id
+            assert found.full_name == new_user.full_name
+            assert found.password_hash == new_user.password_hash
+
+        async def test_should_raise_repository_exception_when_save_fails(
+            self,
+            new_user,
+        ):
+            repository = UserRepository(AsyncSession())
+
+            with pytest.raises(UserRepositoryException) as exc_info:
+                await repository.save(new_user)
+
+            assert isinstance(exc_info.value.__cause__, SQLAlchemyError)
+
     class TestFindByEmail:
         async def test_should_return_none_when_no_user_has_email(
             self,
