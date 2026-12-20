@@ -62,6 +62,13 @@ class Settings(BaseSettings):
     ] = Field(..., validation_alias="CORS_ALLOW_ORIGINS")
     CORS_ALLOW_CREDENTIALS: bool = Field(..., validation_alias="CORS_ALLOW_CREDENTIALS")
 
+    # Password hashing configuration
+    ARGON2_TIME_COST: int = Field(default=3, validation_alias="ARGON2_TIME_COST")
+    ARGON2_MEMORY_COST: int = Field(
+        default=65536, validation_alias="ARGON2_MEMORY_COST"
+    )
+    ARGON2_PARALLELISM: int = Field(default=4, validation_alias="ARGON2_PARALLELISM")
+
     # PostgreSQL configuration
     POSTGRES_USER: str = Field(..., validation_alias="POSTGRES_USER")
     POSTGRES_PASSWORD: str = Field(

@@ -19,6 +19,7 @@ dependencies = [
     "pydantic-settings (>=2.15.0,<3.0.0)",
     "sqlalchemy[asyncio] (>=2.1.1,<3.0.0)",
     "pydantic[email] (>=2.14.4,<3.0.0)",
+    "argon2-cffi (>=25.1.0,<26.0.0)",
 ]
 
 [tool.poetry]
@@ -42,6 +43,7 @@ pytest-cov = "^7.0.0"
 faker = "^40.39.0"
 httpx = "^0.28.1"
 asgi-lifespan = "^2.1.0"
+httpx2 = "^2.18.1"
 
 [tool.poetry.group.prod]
 optional = true

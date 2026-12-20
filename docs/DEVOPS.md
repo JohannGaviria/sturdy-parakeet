@@ -268,6 +268,7 @@ The full list, with descriptions and examples, is in the root [README](../README
 |----------------------|-----------------------------------------------------------------------------------------------------------|---------------------------------------------------------|
 | Application metadata | `APP_NAME`, `APP_SUMMARY`, `APP_DESCRIPTION`                                                              | `.env` locally; Railway service variables in production |
 | Backend              | `DEBUG`, `ENVIRONMENT`, `BACKEND_PORT`, `BACKEND_WORKERS`, `CORS_ALLOW_ORIGINS`, `CORS_ALLOW_CREDENTIALS` | `.env` locally; Railway service variables in production |
+| Security             | `ARGON2_TIME_COST`, `ARGON2_MEMORY_COST`, `ARGON2_PARALLELISM`                                            | `.env` locally; Railway service variables in production |
 | Database             | `DATABASE_URL`, `DB_POOL_SIZE`, `DB_MAX_OVERFLOW`, `DB_POOL_TIMEOUT`, `DB_ECHO`                           | `.env` locally; Railway service variables in production |
 | Redis                | `REDIS_URL`, `REDIS_MAX_CONNECTIONS`, `REDIS_DECODE_RESPONSES`                                            | `.env` locally; Railway service variables in production |
 | Test infrastructure  | `POSTGRES_TEST_*`, `DATABASE_URL_TEST`, `REDIS_TEST_PORT`, `REDIS_URL_TEST`                               | `.env`; consumed only by the `test` profile             |

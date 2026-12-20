@@ -79,6 +79,27 @@ class TestApplicationMetadata:
 
 
 class TestSettingsParsing:
+    def test_should_use_default_argon2_settings(self) -> None:
+        settings = build_settings()
+
+        assert settings.ARGON2_TIME_COST == 3
+        assert settings.ARGON2_MEMORY_COST == 65536
+        assert settings.ARGON2_PARALLELISM == 4
+
+    def test_should_read_argon2_settings_from_environment(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        monkeypatch.setenv("ARGON2_TIME_COST", "5")
+        monkeypatch.setenv("ARGON2_MEMORY_COST", "32768")
+        monkeypatch.setenv("ARGON2_PARALLELISM", "2")
+
+        settings = build_settings()
+
+        assert settings.ARGON2_TIME_COST == 5
+        assert settings.ARGON2_MEMORY_COST == 32768
+        assert settings.ARGON2_PARALLELISM == 2
+
     def test_should_split_comma_separated_origins(self) -> None:
         settings = build_settings(
             CORS_ALLOW_ORIGINS="http://a.test, http://b.test",
