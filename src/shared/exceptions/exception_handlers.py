@@ -1,5 +1,6 @@
 from fastapi import FastAPI, Request, status
 from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from src.shared.logging.structlog_logger import (
@@ -11,6 +12,44 @@ _logger = StructlogLogger(__name__)
 
 
 def exception_handlers(app: FastAPI) -> None:
+
+    @app.exception_handler(RequestValidationError)
+    async def request_validation_exception_handler(
+        request: Request,
+        exc: RequestValidationError,
+    ) -> JSONResponse:
+        """Return a consistent 422 response for invalid request data.
+
+        The validation context excludes rejected input values to avoid
+        returning sensitive data submitted in the request body.
+
+        Args:
+            request (Request): The request object.
+            exc (RequestValidationError): The request validation error.
+
+        Returns:
+            JSONResponse: The JSON response with validation error details.
+        """
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            content=jsonable_encoder(
+                ErrorsResponseSchema(
+                    message="The request contains invalid or missing fields.",
+                    code="VALIDATION_ERROR",
+                    context={
+                        "errors": [
+                            {
+                                "location": error["loc"],
+                                "message": error["msg"],
+                                "type": error["type"],
+                            }
+                            for error in exc.errors()
+                        ]
+                    },
+                ),
+                exclude_none=True,
+            ),
+        )
 
     @app.exception_handler(Exception)
     async def exception_handler(request: Request, exc: Exception) -> JSONResponse:

@@ -1,7 +1,10 @@
 import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from src.modules.auth.register.schemas import RegisterRequestSchema
+from src.shared.exceptions.exception_handlers import exception_handlers
 
 
 class TestSchemas:
@@ -108,3 +111,39 @@ class TestSchemas:
                     password="SecurePass123!",
                     full_name=full_name,
                 )
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {
+            "email": "user@example.com",
+            "password": "SecurePass123!",
+            "unexpected": "value",
+        },
+        {"email": [], "password": "SecurePass123!"},
+        {"email": "user@example.com", "password": None},
+    ],
+    ids=["additional-field", "incorrect-type", "null-required-field"],
+)
+def test_should_return_422_for_invalid_request_fields(
+    payload: dict[str, object],
+) -> None:
+    app = FastAPI()
+
+    @app.post("/register")
+    async def register(request: RegisterRequestSchema) -> dict[str, str]:
+        return {"email": request.email}
+
+    exception_handlers(app)
+
+    with TestClient(app) as client:
+        response = client.post("/register", json=payload)
+
+    assert response.status_code == 422
+    body = response.json()
+    assert body["status"] == "error"
+    assert body["code"] == "VALIDATION_ERROR"
+    assert body["context"]["errors"]
+    assert "SecurePass123!" not in response.text
+    assert all("input" not in error for error in body["context"]["errors"])

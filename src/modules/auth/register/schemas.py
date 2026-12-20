@@ -36,13 +36,14 @@ class RegisterRequestSchema(BaseModel):
         return full_name.strip() if isinstance(full_name, str) else full_name
 
     model_config = ConfigDict(
+        extra="forbid",
         json_schema_extra={
             "example": {
                 "email": "josefina.gutierrez@example.com",
                 "password": "SecurePass123!",
                 "full_name": "Josefina Gutierrez",
             }
-        }
+        },
     )
 
 

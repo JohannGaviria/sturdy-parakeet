@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from src.config import settings
+from src.modules.auth.routes import router as auth_router
 from src.shared.database.engine import database
 from src.shared.exceptions.exception_handlers import exception_handlers
 from src.shared.logging.structlog_configure_logging import (
@@ -95,6 +96,10 @@ app.add_middleware(CorrelationIdMiddleware)
 
 # Includes the exception handlers for the API endpoints
 exception_handlers(app)
+
+
+# Includes the routes for the API endpoints
+app.include_router(auth_router)
 
 
 @app.get(
