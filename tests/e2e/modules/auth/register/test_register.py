@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import Awaitable, Callable
 from datetime import datetime
 from typing import Any
@@ -5,7 +6,7 @@ from uuid import UUID
 
 import pytest
 from argon2 import PasswordHasher
-from httpx import AsyncClient
+from httpx import AsyncClient, Response
 
 pytestmark = [pytest.mark.e2e, pytest.mark.db]
 
@@ -68,6 +69,33 @@ class TestRegister:
         body = second_response.json()
         assert body["status"] == "error"
         assert body["message"] == "User already exists."
+        assert body["code"] == "EMAIL_ALREADY_IN_USE"
+        assert await count_users() == 1
+
+    async def test_should_return_one_201_and_one_409_for_simultaneous_registrations(
+        self,
+        client: AsyncClient,
+        clean_users: None,
+        count_users: Callable[[], Awaitable[int]],
+    ) -> None:
+        payload = {"email": "concurrent@example.com", "password": PASSWORD}
+        barrier = asyncio.Barrier(2)
+
+        async def register() -> Response:
+            await barrier.wait()
+            return await client.post(REGISTER_URL, json=payload)
+
+        responses = await asyncio.wait_for(
+            asyncio.gather(register(), register()),
+            timeout=30,
+        )
+
+        assert sorted(response.status_code for response in responses) == [201, 409]
+        conflict = next(
+            response for response in responses if response.status_code == 409
+        )
+        body = conflict.json()
+        assert body["status"] == "error"
         assert body["code"] == "EMAIL_ALREADY_IN_USE"
         assert await count_users() == 1
 

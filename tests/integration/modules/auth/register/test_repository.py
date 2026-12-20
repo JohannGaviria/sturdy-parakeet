@@ -1,8 +1,12 @@
 import pytest
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.modules.auth.register.errors import UserRepositoryException
+from src.modules.auth.model import UserModel
+from src.modules.auth.register.errors import (
+    UserAlreadyExistsException,
+    UserRepositoryException,
+)
 from src.modules.auth.register.repository import UserRepository
 
 pytestmark = pytest.mark.db
@@ -43,6 +47,29 @@ class TestUserRepository:
                 await repository.save(new_user)
 
             assert isinstance(exc_info.value.__cause__, SQLAlchemyError)
+
+        async def test_should_raise_user_already_exists_when_email_is_duplicated(
+            self,
+            database,
+            clean_users,
+            new_user,
+        ):
+            async with database.session() as session:
+                session.add(new_user)
+                await session.commit()
+
+            duplicate_user = UserModel(
+                email=new_user.email,
+                password_hash="another-hashed-password",
+                full_name="Another User",
+            )
+
+            async with database.session() as session:
+                repository = UserRepository(session)
+                with pytest.raises(UserAlreadyExistsException) as exc_info:
+                    await repository.save(duplicate_user)
+
+            assert isinstance(exc_info.value.__cause__, IntegrityError)
 
     class TestFindByEmail:
         async def test_should_return_none_when_no_user_has_email(
